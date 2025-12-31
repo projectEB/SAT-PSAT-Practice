@@ -28,6 +28,12 @@ if GEMINI_API_KEY:
 else:
     model = None
 
+if not JSON_SOURCE_URL:
+    st.warning("JSON_SOURCE_URL not set; automatic import disabled.")
+
+if not ENGLISH_SOURCE_URL:
+    st.warning("ENGLISH_SOURCE_URL not set; PineSAT fetch disabled.")
+
 # --- HELPERS ---
 def get_db():
     db = SessionLocal()
@@ -50,6 +56,8 @@ def get_ai_insight(q_text, correct, user_ans, expl):
 # --- IMPORTER ---
 def fetch_and_store_questions(db: Session):
     try:
+        if not JSON_SOURCE_URL:
+            return "Importer disabled: JSON_SOURCE_URL not configured."
         response = requests.get(JSON_SOURCE_URL)
         data = response.json()
         
