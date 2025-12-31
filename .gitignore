@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.env
+.venv/
+.env
+
+# SQLite DBs
+*.sqlite
+*.db
+sat-prep-app/backend/sat_db.sqlite
+sat_prep.db
+
+# Node / frontend
+node_modules/
+dist/
+.build/
+
+# IDEs
+.vscode/
+.idea/
