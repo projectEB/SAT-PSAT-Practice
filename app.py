@@ -3,6 +3,7 @@ import requests
 import json
 import re
 import os
+from dotenv import load_dotenv
 import pandas as pd
 import hashlib
 import google.generativeai as genai
@@ -15,12 +16,17 @@ from backend.models import Base, User, Attempt, PracticeTestLink, ExamType, Subj
 # --- CONFIGURATION ---
 st.set_page_config(page_title="PrepMaster AI", layout="wide")
 
-GEMINI_API_KEY = "AIzaSyCixs--UWoc311CSv5nvv1NKtMrhFFbQ3o"  
-JSON_SOURCE_URL = "https://api.jsonsilo.com/public/942c3c3b-3a0c-4be3-81c2-12029def19f5"
-ENGLISH_SOURCE_URL = "https://pinesat.com/api/questions"
+load_dotenv()
 
-genai.configure(api_key=GEMINI_API_KEY)
-model = genai.GenerativeModel('gemini-2.5-flash')
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+JSON_SOURCE_URL = os.getenv("JSON_SOURCE_URL")
+ENGLISH_SOURCE_URL = os.getenv("ENGLISH_SOURCE_URL")
+
+if GEMINI_API_KEY:
+    genai.configure(api_key=GEMINI_API_KEY)
+    model = genai.GenerativeModel('gemini-2.5-flash')
+else:
+    model = None
 
 # --- HELPERS ---
 def get_db():
@@ -34,9 +40,12 @@ def extract_number(text):
 
 def get_ai_insight(q_text, correct, user_ans, expl):
     if user_ans == correct: return "Correct! Well done."
+    if model is None:
+        return "AI unavailable (no API key)."
     try:
         return model.generate_content(f"Q: {q_text}\nCorrect: {correct}\nUser: {user_ans}\nExpl: {expl}\nExplain error briefly.").text
-    except: return "AI unavailable."
+    except Exception:
+        return "AI unavailable."
 
 # --- IMPORTER ---
 def fetch_and_store_questions(db: Session):
